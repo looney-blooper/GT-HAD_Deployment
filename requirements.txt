@@ -1,0 +1,26 @@
+# --- Core Deep Learning ---
+# TF 2.20 is highly stable on Python 3.10
+tensorflow==2.20.0
+
+# --- Scientific Computing ---
+# CRITICAL: TensorFlow 2.20 requires NumPy < 2.0.0. 
+# Do not remove this constraint or the model will crash.
+numpy>=1.23.5,<2.0.0
+scipy>=1.10.1
+scikit-learn>=1.3.2
+
+# --- Web API (FastAPI) ---
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+# Required for 'UploadFile' in FastAPI
+python-multipart>=0.0.9
+# Required for async file operations
+aiofiles>=23.2.1
+
+# --- Async Workers (Celery/Redis) ---
+celery>=5.3.6
+redis>=5.0.1
+
+# --- Utilities ---
+# For HTTP requests during testing
+httpx>=0.26.0
