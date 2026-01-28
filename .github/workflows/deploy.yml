@@ -1,4 +1,5 @@
-name: Deploy to EC2
+name: Deploy to AWS EC2
+
 on:
   push:
     branches: [main]
@@ -7,25 +8,39 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-    
-    - name: Copy files to EC2
-      uses: appleboy/scp-action@master
-      with:
-        host: ${{ secrets.EC2_HOST }}
-        username: "ubuntu"
-        key: ${{ secrets.EC2_KEY }}
-        source: "."
-        target: "/home/ubuntu/gthad-app"
+      - name: Checkout Code
+        uses: actions/checkout@v3
 
-    - name: Start Docker Compose on EC2
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ secrets.EC2_HOST }}
-        username: "ubuntu"
-        key: ${{ secrets.EC2_KEY }}
-        script: |
-          cd /home/ubuntu/gthad-app
-          # Rebuild and restart containers
-          docker-compose down
-          docker-compose up -d --build
+      # 1. Copy files to EC2
+      - name: Copy files via SCP
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_KEY }}
+          source: "."
+          target: "/home/ubuntu/app"
+
+      # 2. Remote SSH Commands
+      - name: SSH and Deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_KEY }}
+          # This script installs Docker (if missing) and restarts your app
+          script: |
+            # Install Docker if not present
+            if ! command -v docker &> /dev/null; then
+                sudo apt-get update
+                sudo apt-get install -y docker.io docker-compose
+                sudo usermod -aG docker ubuntu
+            fi
+            
+            cd /home/ubuntu/app
+            
+            # Stop old containers
+            sudo docker-compose down
+            
+            # Rebuild and Start Background
+            sudo docker-compose up -d --build
